@@ -1,21 +1,29 @@
+
 services:
-  ysp-live:
-    image: ysp-live:9.6
+  ysptp-docker:
+    container_name: ysptp-docker
+    image: ghcr.io/1dok/ysptp-docker:latest
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ysp-live
     restart: unless-stopped
-    ports:
-      - "8767:8767"
+
+    network_mode: host
+
+    environment:
+      TZ: Asia/Shanghai
+      PYTHONUNBUFFERED: "1"
+      YSP_DATA_DIR: /app/data
+      HOST: "127.0.0.1"
+      YSP_ENGINE_PORT: "18787"
+
     volumes:
       - ./data:/app/data
-    environment:
-      - TZ=Asia/Shanghai
-      - PYTHONUNBUFFERED=1
-      - YSP_DATA_DIR=/app/data
+
     logging:
-      driver: "json-file"
+      driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
+    stop_grace_period: 15s
